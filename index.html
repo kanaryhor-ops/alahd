@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>العهد</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6f50">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="العهد">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="تطبيق العهد الإسلامي بخمس واجهات: الرئيسية بمواقيت الصلاة وزر أتممت، القبلة ببوصلة، الأدعية والأذكار، حكم نهج البلاغة مع تفسيرها، وأدوات للتسبيح وعدّاد الركعات. تنقّل سفلي وتصميم أخضر ذهبي هادئ.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f1e8;--card:#fff;--tx:#1b2923;--mut:#6a7a71;--ac:#1f6f50;--ac2:#0f4a35;--gd:#b8902f;--ln:#e4e0d2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1719;--card:#172326;--tx:#e8efe9;--mut:#93a39a;--ac:#3fae83;--ac2:#14392c;--gd:#d8b45a;--ln:#25363a}}
+:root[data-theme="dark"]{--bg:#0f1719;--card:#172326;--tx:#e8efe9;--mut:#93a39a;--ac:#3fae83;--ac2:#14392c;--gd:#d8b45a;--ln:#25363a}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;max-width:560px;margin-inline:auto;padding-bottom:84px}
+header{background:linear-gradient(135deg,var(--ac2),var(--ac));color:#fff;padding:18px 16px 22px;border-radius:0 0 26px 26px;text-align:center}
+header h1{margin:0;font-size:26px;letter-spacing:1px}header .s{font-size:12px;opacity:.85;margin-top:2px}
+main{padding:0 14px}.tab{display:none}.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:12px 0}
+.h{font-weight:700;color:var(--gd);margin-bottom:8px}
+.next{text-align:center;margin-top:-14px;box-shadow:0 6px 18px rgba(0,0,0,.12)}.next b{font-size:22px;color:var(--ac)}.cd{font-size:34px;font-weight:700;direction:ltr}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--ln)}.row:last-child{border:0}
+.tm{color:var(--mut);font-size:14px}.sm{font-size:12px;color:var(--mut)}
+button{font:inherit;border:0;border-radius:10px;padding:8px 14px;background:var(--ac);color:#fff;cursor:pointer}
+button:disabled{background:var(--ln);color:var(--mut);cursor:not-allowed}button.ok{background:var(--gd);color:#fff}button.g{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--ln);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);z-index:4}
+nav div{display:flex;width:100%;max-width:560px}nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:8px 0;font-size:11px}nav button i{display:block;font-style:normal;font-size:21px}nav button.on{color:var(--ac);font-weight:700}
+.q{font-size:18px;font-weight:700;line-height:1.7}.t{color:var(--mut);margin-top:6px;line-height:1.8}
+details{border-bottom:1px solid var(--ln);padding:10px 0}summary{font-weight:700;cursor:pointer}details p{line-height:2;margin:8px 0 0}
+.dial{width:230px;height:230px;border-radius:50%;border:3px solid var(--ln);margin:14px auto;position:relative;display:flex;align-items:center;justify-content:center}
+.arr{width:0;height:0;border-inline:14px solid transparent;border-bottom:100px solid var(--gd);transform-origin:50% 100%;position:absolute;top:15px;transition:transform .2s}
+.big{font-size:54px;font-weight:700;text-align:center;color:var(--ac)}
+.gift{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:20px;z-index:9}.gift .box{background:var(--card);border:2px solid var(--gd);border-radius:20px;padding:20px;max-width:420px;text-align:center}
+.c{text-align:center}
+</style>
+</head>
+<body>
+<header><h1>العهد</h1><div class="s" id="loc">جاري تحديد موقعك…</div></header>
+<main>
+<section class="tab on" id="home">
+<div class="card next"><div>الصلاة القادمة: <b id="nx">—</b></div><div class="cd" id="cd">--:--:--</div></div>
+<div class="card" id="list"></div>
+<div class="card"><div class="h">🌙 حكمة اليوم</div><div class="q" id="hq"></div><div class="t" id="ht"></div></div>
+<div class="card c"><button id="en">تفعيل التنبيه والأذان</button><div class="sm" id="st" style="margin-top:6px">اسمح بالإشعارات واترك التطبيق مفتوحاً وقت الصلاة.</div></div>
+</section>
+<section class="tab" id="qibla">
+<div class="card c"><div class="h">اتجاه القبلة</div><div class="dial"><div class="arr" id="ar"></div></div>
+<div id="qd" class="sm">زاوية القبلة من الشمال: --</div><br><button id="cb">تشغيل البوصلة</button>
+<div class="sm" style="margin-top:8px">ضع الجوال أفقياً وابتعد عن المعادن. السهم الذهبي يشير للقبلة.</div></div>
+</section>
+<section class="tab" id="duas"><div class="card" id="dl"></div></section>
+<section class="tab" id="hikam"><div id="hl"></div></section>
+<section class="tab" id="friends">
+<div class="card"><div class="h">مجموعة الأصدقاء</div>
+<input id="fn" placeholder="اسمك" maxlength="30" style="width:100%;padding:10px;margin:4px 0;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit">
+<input id="fc" placeholder="رمز المجموعة (٦ أحرف أو أكثر، شاركه مع أصدقائك)" maxlength="40" style="width:100%;padding:10px;margin:4px 0;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit">
+<button id="fj">انضمام</button><div class="sm" id="fm" style="margin-top:6px"></div></div>
+<div class="card"><div id="fl" class="sm">لم تنضم لمجموعة بعد.</div></div>
+</section>
+<section class="tab" id="tools">
+<div class="card c"><div class="h">المسبحة</div><div class="big" id="tc">0</div><div class="sm" id="tt">تسبيح الزهراء: ٣٤ الله أكبر، ٣٣ الحمد لله، ٣٣ سبحان الله</div><br>
+<button id="tb" style="padding:16px 50px;font-size:18px">سبّح</button> <button class="g" id="tr">إعادة</button></div>
+<div class="card c"><div class="h">عدّاد الركعات</div>
+<div id="rp"></div><div class="big" id="rc">0 / 0</div><button id="rb" style="padding:12px 40px">ركعة</button> <button class="g" id="rr">إعادة</button></div>
+<div class="card sm">القرآن الكريم كاملاً وبقية الأدعية والزيارات: قيد الإضافة من مصادر موثّقة.</div>
+</section>
+</main>
+<div class="gift" id="gift"><div class="box"><div class="h">🎁 هدية الليلة</div><div class="sm">تقبّل الله صلاتك</div><div class="q" id="gq" style="margin:10px 0"></div><div class="t" id="gt"></div><br><button id="gx">جزاك الله خيراً</button></div></div>
+<nav><div id="nv"></div></nav>
+<script src="firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+var NAMES=[["fajr","الفجر",2],["dhuhr","الظهر",4],["asr","العصر",4],["maghrib","المغرب",3],["isha","العشاء",4]];
+var HIKAM=[
+["قيمة كل امرئ ما يحسنه","قدر الإنسان بمقدار ما يتقنه من علم وعمل، فاجعل إتقانك عبادة وطريقاً لرفعة نفسك."],
+["الناس أعداء ما جهلوا","ينفر الإنسان مما لا يعرفه، فبالعلم والمعرفة تزول العداوات وتقترب القلوب."],
+["من كثر كلامه كثر خطؤه","كثرة الكلام تفتح باب الزلل، فتأمّل قبل أن تتكلم واختر من الكلام أنفعه."],
+["الصبر صبران: صبر على ما تكره وصبر عما تحب","الصبر ليس تحمّل المكروه فقط، بل كفّ النفس عن شهواتها أيضاً."],
+["لا غنى كالعقل ولا فقر كالجهل","أعظم الثروة عقل راجح، وأشد الفقر جهل لا يرى صاحبه طريقه."],
+["إذا قدرت على عدوك فاجعل العفو عنه شكراً للقدرة عليه","القدرة نعمة، وشكرها أن تعفو حين تستطيع الانتقام."],
+["قلوب الرجال وحشية فمن تألفها أقبلت عليه","القلوب تنفر في أول الأمر، ومن أحسن إليها بلطف ملك ودّها."],
+["من أصلح سريرته أصلح الله علانيته","صفاء الباطن ينعكس على الظاهر، وعون الله لمن أصلح ما بينه وبينه."],
+["كل وعاء يضيق بما جعل فيه إلا وعاء العلم فإنه يتسع به","الأوعية تمتلئ بالأشياء، أما العلم فكلما زاد منه صاحبه ازدادت سعة عقله."],
+["خالطوا الناس مخالطة إن متم معها بكوا عليكم وإن عشتم حنّوا إليكم","عاشر الناس بالخلق الحسن حتى يحبوك حياً ويذكروك بالخير بعد رحيلك."]
+];
+var DUAS=[
+["تسبيح الزهراء (ع)","الله أكبر ٣٤ مرة، ثم الحمد لله ٣٣ مرة، ثم سبحان الله ٣٣ مرة، ويُستحب بعد كل صلاة."],
+["التسبيحات الأربع","سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر."],
+["الصلاة على النبي وآله","اللهم صلِّ على محمد وآل محمد وعجّل فرجهم."],
+["دعاء للإمام الحجة (عج)","اللهم كن لوليك الحجة بن الحسن صلواتك عليه وعلى آبائه، في هذه الساعة وفي كل ساعة، ولياً وحافظاً وقائداً وناصراً ودليلاً وعيناً، حتى تسكنه أرضك طوعاً وتمتعه فيها طويلاً."],
+["الاستغفار","أستغفر الله ربي وأتوب إليه."],
+["دعاء الفرج","يا من يكفي من كل شيء ولا يكفي منه شيء، اكفني ما أهمّني."]
+];
+var rad=Math.PI/180,S=function(x){return Math.sin(x*rad)},C=function(x){return Math.cos(x*rad)};
+function fix(a,b){a=a-b*Math.floor(a/b);return a<0?a+b:a}
+var pos=null,T=null,today="",$=function(i){return document.getElementById(i)};
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+/* التنقل */
+var TABS=[["home","🕌","الرئيسية"],["qibla","🧭","القبلة"],["duas","🤲","الأدعية"],["hikam","📖","الحكم"],["friends","👥","الأصدقاء"],["tools","📿","أدوات"]];
+$("nv").innerHTML=TABS.map(function(t){return '<button data-t="'+t[0]+'"><i>'+t[1]+'</i>'+t[2]+'</button>'}).join("");
+function go(id){document.querySelectorAll(".tab").forEach(function(s){s.classList.toggle("on",s.id===id)});document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.t===id)});window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){go(b.dataset.t)}});go("home");
+/* الحكم والأدعية */
+$("hl").innerHTML=HIKAM.map(function(h){return '<div class="card"><div class="q">«'+h[0]+'»</div><div class="t">'+h[1]+'</div></div>'}).join("");
+$("dl").innerHTML=DUAS.map(function(d){return '<details><summary>'+d[0]+'</summary><p>'+d[1]+'</p></details>'}).join("");
+function hk(){return HIKAM[Math.floor(Date.now()/864e5)%HIKAM.length]}
+$("hq").textContent="«"+hk()[0]+"»";$("ht").textContent=hk()[1];
+/* حساب المواقيت */
+function calc(date,lat,lng){
+ var base=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate());
+ var d=base/864e5+2440587.5-lng/360-2451545;
+ var g=fix(357.529+.98560028*d,360),q=fix(280.459+.98564736*d,360);
+ var L=fix(q+1.915*S(g)+.02*S(2*g),360),e=23.439-3.6e-7*d;
+ var RA=fix(Math.atan2(C(e)*S(L),C(L))/rad/15,24);
+ var dec=Math.asin(S(e)*S(L))/rad,eqt=q/15-RA;if(eqt>12)eqt-=24;if(eqt<-12)eqt+=24;
+ var noon=12-lng/15-eqt;
+ function t(a){var v=(-S(a)+S(lat)*S(dec))/(C(lat)*C(dec));v=Math.max(-1,Math.min(1,v));return Math.acos(v)/rad/15}
+ var ang=Math.atan(1/(1+Math.tan(Math.abs(lat-dec)*rad)))/rad;
+ function D(h){return new Date(base+h*36e5)}
+ return{fajr:D(noon-t(16)),sunrise:D(noon-t(.833)),dhuhr:D(noon),asr:D(noon+t(-ang)),maghrib:D(noon+t(4)),isha:D(noon+t(14))};
+}
+function fm(d){return d.toLocaleTimeString("ar-u-nu-latn",{hour:"2-digit",minute:"2-digit"})}
+function build(){
+ var n=new Date();today=n.toDateString();
+ var a=calc(n,pos.lat,pos.lng),b=calc(new Date(n.getTime()+864e5),pos.lat,pos.lng);
+ T={fajr:{s:a.fajr,e:a.sunrise},dhuhr:{s:a.dhuhr,e:a.maghrib},asr:{s:a.asr,e:a.maghrib},maghrib:{s:a.maghrib,e:a.isha},isha:{s:a.isha,e:b.fajr},nf:b.fajr};
+ $("list").innerHTML=NAMES.map(function(p){return '<div class="row"><div><b>'+p[1]+'</b><div class="tm">'+fm(T[p[0]].s)+'</div></div><button id="b_'+p[0]+'" data-p="'+p[0]+'">أتممت</button></div>'}).join("");
+ document.querySelectorAll("#list button").forEach(function(x){x.onclick=function(){done(x.dataset.p)}});
+ var qb=fix(Math.atan2(S(39.8262-pos.lng)*C(21.4225),C(pos.lat)*S(21.4225)-S(pos.lat)*C(21.4225)*C(39.8262-pos.lng))/rad,360);
+ pos.q=qb;$("qd").textContent="زاوية القبلة من الشمال: "+Math.round(qb)+"°";$("ar").style.transform="rotate("+qb+"deg)";
+}
+function dn(){return ls("done:"+today)||{}}
+function done(p){var n=new Date(),w=T[p];if(n<w.s||n>=w.e)return;var o=dn();o[p]=1;ls("done:"+today,o);ui();if(window.syncMe)syncMe();if(p==="isha")gift()}
+function ui(){var n=new Date(),o=dn();NAMES.forEach(function(p){var b=$("b_"+p[0]),w=T[p[0]];if(!b)return;
+ if(o[p[0]]){b.textContent="✓ تمّت";b.className="ok";b.disabled=true}else{b.textContent="أتممت";b.className="";b.disabled=!(n>=w.s&&n<w.e)}})}
+function gift(){var h=hk();$("gq").textContent="«"+h[0]+"»";$("gt").textContent=h[1];$("gift").style.display="flex"}
+$("gx").onclick=function(){$("gift").style.display="none"};
+/* الأذان والتنبيه */
+var fired=ls("fired")||{};
+function beep(){try{var c=new(window.AudioContext||window.webkitAudioContext)(),t=0;[392,440,494,440,392].forEach(function(f){var o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.2,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.7);o.start(c.currentTime+t);o.stop(c.currentTime+t+.7);t+=.7})}catch(e){}}
+function adhan(nm){var a=new Audio("adhan.mp3");a.play().catch(beep);try{if(window.Notification&&Notification.permission==="granted")new Notification("حان وقت صلاة "+nm,{body:"العهد: حيّ على الصلاة"})}catch(e){}}
+$("en").onclick=function(){if(window.Notification)Notification.requestPermission().then(function(r){$("st").textContent=r==="granted"?"تم تفعيل التنبيه. اترك التطبيق مفتوحاً وقت الصلاة.":"لم يُسمح بالإشعارات؛ سيعمل الأذان داخل الصفحة فقط."});beep()};
+function tick(){
+ if(!T)return;var n=new Date();if(n.toDateString()!==today)build();
+ var nx=null;NAMES.forEach(function(p){if(!nx&&T[p[0]].s>n)nx={n:p[1],t:T[p[0]].s}});if(!nx)nx={n:"الفجر",t:T.nf};
+ var s=Math.max(0,Math.floor((nx.t-n)/1e3)),z=function(v){return(v<10?"0":"")+v};
+ $("nx").textContent=nx.n;$("cd").textContent=z(Math.floor(s/3600))+":"+z(Math.floor(s/60)%60)+":"+z(s%60);
+ NAMES.forEach(function(p){var w=T[p[0]],k=today+p[0];if(n>=w.s&&n-w.s<6e4&&!fired[k]){fired[k]=1;ls("fired",fired);adhan(p[1])}});ui();
+}
+/* البوصلة */
+var hd=null;
+function ori(e){var h=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.alpha!=null?360-e.alpha:null);if(h==null||!pos)return;hd=h;$("ar").style.transform="rotate("+(pos.q-h)+"deg)"}
+$("cb").onclick=function(){
+ function on(){window.addEventListener("deviceorientationabsolute",ori,true);window.addEventListener("deviceorientation",ori,true)}
+ if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().then(function(r){if(r==="granted")on()});else on();
+};
+/* المسبحة وعدّاد الركعات */
+var tn=0,steps=[34,33,33],ti=0;
+$("tb").onclick=function(){tn++;if(navigator.vibrate)navigator.vibrate(15);var tot=steps[ti];if(tn>=tot){tn=0;ti=(ti+1)%3;var nm=["الله أكبر","الحمد لله","سبحان الله"];$("tt").textContent="التالي: "+nm[ti]+" ("+steps[ti]+")"}$("tc").textContent=tn};
+$("tr").onclick=function(){tn=0;ti=0;$("tc").textContent=0;$("tt").textContent="ابدأ بـ: الله أكبر (34)"};
+var rt=2,rn=0;
+$("rp").innerHTML=NAMES.map(function(p){return '<button class="g" data-r="'+p[2]+'" style="margin:2px">'+p[1]+'</button>'}).join("");
+function rs(){$("rc").textContent=rn+" / "+rt}
+document.querySelectorAll("#rp button").forEach(function(b){b.onclick=function(){rt=+b.dataset.r;rn=0;rs()}});
+$("rb").onclick=function(){if(rn<rt)rn++;rs()};$("rr").onclick=function(){rn=0;rs()};rs();
+/* الموقع */
+function start(p,l){pos=p;ls("pos",{lat:p.lat,lng:p.lng});$("loc").textContent=l;build();tick()}
+var sv=ls("pos");if(sv)start(sv,"موقعك المحفوظ");
+if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(r){start({lat:r.coords.latitude,lng:r.coords.longitude},"حسب موقعك الحالي")},function(){if(!pos)start({lat:32.0,lng:44.33},"موقع افتراضي (النجف) - فعّل الموقع لدقة أعلى")});
+else if(!pos)start({lat:32.0,lng:44.33},"موقع افتراضي (النجف)");
+setInterval(tick,1000);
+</script>
+<script>
+(function(){
+var fdb=null,uid=null,unsub=null;
+function msg(t){$("fm").textContent=t}
+function ok(){return window.FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.apiKey!=="PASTE_HERE"&&window.firebase}
+function col(code){return fdb.collection("groups").doc(code).collection("members")}
+function render(docs){var b=$("fl");b.textContent="";if(!docs.length){b.textContent="لا أعضاء بعد.";return}
+ docs.forEach(function(d){var x=d.data(),r=document.createElement("div");r.className="row";
+  var n=document.createElement("b");n.textContent=String(x.name||"").slice(0,30);r.appendChild(n);
+  var st=document.createElement("span");st.className="tm";
+  st.textContent=NAMES.map(function(p){return p[1]+(x.date===today&&x.done&&x.done[p[0]]?" ✓":" ·")}).join("  ");r.appendChild(st);b.appendChild(r)})}
+function connect(){var f=ls("friend");if(!f)return;$("fn").value=f.name;$("fc").value=f.code;
+ if(!ok()){msg("الربط غير مفعّل بعد: ضع إعدادات Firebase في ملف firebase-config.js");return}
+ try{if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);fdb=firebase.firestore();
+  firebase.auth().signInAnonymously().then(function(c){uid=c.user.uid;if(unsub)unsub();
+   unsub=col(f.code).onSnapshot(function(s){render(s.docs)},function(){msg("تعذر القراءة: تحقق من الإنترنت والقواعد")});
+   msg("متصل بالمجموعة");syncMe()}).catch(function(e){msg("تعذر الاتصال: "+e.code)})}catch(e){msg("تعذر الاتصال")}}
+window.syncMe=function(){var f=ls("friend");if(!fdb||!uid||!f||!today)return;
+ col(f.code).doc(uid).set({name:f.name,date:today,done:dn(),t:Date.now()}).catch(function(){})};
+$("fj").onclick=function(){var n=$("fn").value.trim(),c=$("fc").value.trim();
+ if(!n||c.length<6){msg("اكتب اسمك ورمزاً من ٦ أحرف على الأقل");return}
+ ls("friend",{name:n,code:c});connect()};
+connect();
+})();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
