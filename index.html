@@ -62,7 +62,7 @@ details{border-bottom:1px solid var(--ln);padding:10px 0}summary{font-weight:700
 <div class="card" id="ql"></div><div class="card" id="qv" style="display:none"><button class="g" id="qbk">السور</button> <button class="g" id="qf1">A+</button> <button class="g" id="qf2">A-</button><div class="h" id="qt" style="text-align:center;margin-top:8px"></div><div id="qx" class="qtext"></div></div>
 <div class="sm c" style="padding:6px">النص: مشروع تنزيل (Tanzil) — <a href="https://tanzil.net" style="color:var(--ac)">tanzil.net</a></div></section>
 <section class="tab" id="nahj"><div class="card"><div class="seg"><button id="n1">الخطب</button><button id="n2" class="g">الرسائل</button><button id="n3" class="g">الحِكَم</button></div><input id="ns" class="in" placeholder="ابحث…"></div>
-<div class="card" id="nl"></div><div class="card" id="nv" style="display:none"><button class="g" id="nbk">القائمة</button><div class="h" id="nt" style="margin-top:8px"></div><div id="nx" class="ntext"></div><div id="nf" class="t"></div></div></section>
+<div class="card" id="nl"></div><div class="card" id="nvw" style="display:none"><button class="g" id="nbk">القائمة</button><div class="h" id="nt" style="margin-top:8px"></div><div id="nxt" class="ntext"></div><div id="nf" class="t"></div></div></section>
 <section class="tab" id="friends">
 <div class="card"><div class="h">مجموعة الأصدقاء</div>
 <input id="fn" placeholder="اسمك" maxlength="30" style="width:100%;padding:10px;margin:4px 0;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit">
@@ -76,11 +76,12 @@ details{border-bottom:1px solid var(--ln);padding:10px 0}summary{font-weight:700
 </main>
 <div class="gift" id="gift"><div class="box"><div class="h">🎁 هدية الليلة</div><div class="sm">تقبّل الله صلاتك</div><div class="q" id="gq" style="margin:10px 0"></div><div class="t" id="gt"></div><br><button id="gx">جزاك الله خيراً</button></div></div>
 <nav><div id="nv"></div></nav>
-<script src="firebase-config.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script defer src="firebase-config.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script>
+window.onerror=function(m,u,l){var e=document.getElementById("loc");if(e)e.textContent="خطأ: "+m+" (سطر "+l+")"};
 var NAMES=[["fajr","الفجر",2],["dhuhr","الظهر",4],["asr","العصر",4],["maghrib","المغرب",3],["isha","العشاء",4]];
 var HIKAM=[
 ["قيمة كل امرئ ما يحسنه","قدر الإنسان بمقدار ما يتقنه من علم وعمل، فاجعل إتقانك عبادة وطريقاً لرفعة نفسك."],
@@ -129,9 +130,9 @@ $("qs").oninput=function(){var v=nz($("qs").value.trim());if(v.length<3){qlist()
   QN.forEach(function(a,i){a.forEach(function(t,k){if(c<40&&t.indexOf(v)>=0){c++;var r=el("div","li");r.appendChild(el("span",null,q.s[i][k].slice(0,90)));r.appendChild(el("span","tm",q.n[i]+" "+(k+1)));r.onclick=function(){qopen(i,k+1)};b.appendChild(r)}})});if(!c)b.textContent="لا نتائج"})};
 /* نهج البلاغة */
 var N=null,NK="khutab",NL={khutab:"خطبة",kutub:"رسالة",hikam:"حكمة"};
-function nlist(){(N?Promise.resolve(N):J("nahj.json").then(function(j){N=j;return j})).then(function(n){var b=$("nl"),q=nz($("ns").value.trim()),c=0;b.style.display="block";$("nv").style.display="none";b.textContent="";
+function nlist(){(N?Promise.resolve(N):J("nahj.json").then(function(j){N=j;return j})).then(function(n){var b=$("nl"),q=nz($("ns").value.trim()),c=0;b.style.display="block";$("nvw").style.display="none";b.textContent="";
  n[NK].forEach(function(x,i){if(q&&nz(x.t).indexOf(q)<0)return;if(c++>=80)return;var r=el("div","li");r.appendChild(el("span",null,NL[NK]+" "+(i+1)+": "+x.t.replace(/\s+/g," ").slice(0,60)+"…"));r.onclick=function(){nopen(i)};b.appendChild(r)});if(!c)b.textContent="لا نتائج"}).catch(function(){$("nl").textContent="تعذر التحميل"})}
-function nopen(i){var x=N[NK][i];$("nl").style.display="none";$("nv").style.display="block";$("nt").textContent=NL[NK]+" "+(i+1);$("nx").textContent=x.t;$("nf").textContent=x.f.length?"شرح الألفاظ:\n"+x.f.join("\n"):"";window.scrollTo(0,0)}
+function nopen(i){var x=N[NK][i];$("nl").style.display="none";$("nvw").style.display="block";$("nt").textContent=NL[NK]+" "+(i+1);$("nxt").textContent=x.t;$("nf").textContent=x.f.length?"شرح الألفاظ:\n"+x.f.join("\n"):"";window.scrollTo(0,0)}
 $("nbk").onclick=nlist;$("ns").oninput=nlist;
 [["n1","khutab"],["n2","kutub"],["n3","hikam"]].forEach(function(a){$(a[0]).onclick=function(){NK=a[1];["n1","n2","n3"].forEach(function(i){$(i).className=i===a[0]?"":"g"});nlist()}});
 /* المواقيت: الكاظمية المقدسة */
@@ -228,7 +229,7 @@ window.syncMe=function(){var f=ls("friend");if(!fdb||!uid||!f||!today)return;
 $("fj").onclick=function(){var n=$("fn").value.trim(),c=$("fc").value.trim();
  if(!n||c.length<6){msg("اكتب اسمك ورمزاً من ٦ أحرف على الأقل");return}
  ls("friend",{name:n,code:c});connect()};
-connect();
+window.addEventListener("load",connect);
 })();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 </script>
