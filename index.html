@@ -41,16 +41,17 @@ details{border-bottom:1px solid var(--ln);padding:10px 0}summary{font-weight:700
 .tl{font-size:26px;font-weight:700;color:var(--gd);margin:10px 0}.tbtn{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--ac),var(--ac2));border:5px solid var(--gd);box-shadow:0 8px 24px rgba(0,0,0,.3);display:block;margin:10px auto;padding:0}
 .tbtn:active{transform:scale(.95)}.tbtn span{font-size:56px;font-weight:700;color:#fff}#dots{letter-spacing:8px;color:var(--gd);margin:6px}
 #cp{max-width:100%;filter:drop-shadow(0 6px 12px rgba(0,0,0,.3))}#cp.ok #ring{stroke:#5fe0a8;stroke-width:7}#gt{white-space:pre-line;text-align:right}
+.pm{display:none;position:fixed;inset:0;background:linear-gradient(160deg,#0f4a35,#041c14);color:#fff;z-index:20;align-items:center;justify-content:center;text-align:center;padding:24px}.pm.on{display:flex}.pm .q{font-size:30px;color:#fff}
 </style>
 </head>
 <body>
-<header><h1>العهد</h1><div class="s" id="loc">جاري تحديد موقعك…</div></header>
+<header><h1>العهد</h1><div class="s" id="loc">جاري التحميل… (v5)</div></header>
 <main>
 <section class="tab on" id="home">
 <div class="card next"><div>الصلاة القادمة: <b id="nx">—</b></div><div class="cd" id="cd">--:--:--</div></div>
 <div class="card" id="list"></div>
 <div class="card c" id="pgc"><div class="h">🎁 هدية اليوم</div><div class="sm" id="pg"></div></div>
-<div class="card c"><button id="en">تفعيل التنبيه والأذان</button> <button class="g" id="tst">تجربة الأذان</button> <button class="g" id="stp" style="display:none">إيقاف الأذان</button><div class="sm" id="st" style="margin-top:6px">اسمح بالإشعارات واترك التطبيق مفتوحاً وقت الصلاة.</div></div>
+<div class="card c"><button id="en">تفعيل التنبيه والأذان</button> <button class="g" id="tst">تجربة الأذان</button> <button class="g" id="stp" style="display:none">إيقاف الأذان</button><div style="margin-top:10px"><label><input type="checkbox" id="pmode"> وضع الصلاة: شاشة كاملة وقت الأذان</label></div><div class="sm" id="st" style="margin-top:6px">اسمح بالإشعارات واترك التطبيق مفتوحاً وقت الصلاة.</div></div>
 </section>
 <section class="tab" id="qibla"><div class="card c"><div class="h">اتجاه القبلة</div>
 <svg id="cp" viewBox="0 0 300 300" width="300" height="300"><defs><radialGradient id="g1"><stop offset="0" stop-color="#14503a"/><stop offset="1" stop-color="#041c14"/></radialGradient></defs>
@@ -64,6 +65,9 @@ details{border-bottom:1px solid var(--ln);padding:10px 0}summary{font-weight:700
 <section class="tab" id="nahj"><div class="card"><div class="seg"><button id="n1">الخطب</button><button id="n2" class="g">الرسائل</button><button id="n3" class="g">الحِكَم</button></div><input id="ns" class="in" placeholder="ابحث…"></div>
 <div class="card" id="nl"></div><div class="card" id="nvw" style="display:none"><button class="g" id="nbk">القائمة</button><div class="h" id="nt" style="margin-top:8px"></div><div id="nxt" class="ntext"></div><div id="nf" class="t"></div></div></section>
 <section class="tab" id="friends">
+<div class="card" id="ac"><div class="h">حسابي</div><div id="aout"><input id="ae" class="in" type="email" placeholder="البريد الإلكتروني" autocomplete="email"><input id="ap" class="in" type="password" placeholder="كلمة المرور (٨ أحرف فأكثر)" autocomplete="current-password"><input id="an" class="in" placeholder="اسمك (عند إنشاء حساب جديد)" maxlength="30">
+<button id="ali">دخول</button> <button class="g" id="asu">إنشاء حساب</button> <button class="g" id="afp">نسيت كلمة المرور</button></div>
+<div id="ain" style="display:none"><div id="aw" style="margin-bottom:8px"></div><button class="g" id="alo">تسجيل الخروج</button></div><div class="sm" id="am" style="margin-top:6px"></div></div>
 <div class="card"><div class="h">مجموعة الأصدقاء</div>
 <input id="fn" placeholder="اسمك" maxlength="30" style="width:100%;padding:10px;margin:4px 0;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit">
 <input id="fc" placeholder="رمز المجموعة (٦ أحرف أو أكثر، شاركه مع أصدقائك)" maxlength="40" style="width:100%;padding:10px;margin:4px 0;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit">
@@ -75,6 +79,7 @@ details{border-bottom:1px solid var(--ln);padding:10px 0}summary{font-weight:700
 <div class="card"><div class="h">الأدعية والأذكار</div><div id="dl"></div></div></section>
 </main>
 <div class="gift" id="gift"><div class="box"><div class="h">🎁 هدية الليلة</div><div class="sm">تقبّل الله صلاتك</div><div class="q" id="gq" style="margin:10px 0"></div><div class="t" id="gt"></div><br><button id="gx">جزاك الله خيراً</button></div></div>
+<div id="pm" class="pm"><div><div class="h" style="font-size:40px">🕌</div><div class="q" id="pmt"></div><div id="pms" style="margin:10px 0 18px"></div><button id="pmstop" style="display:none">إيقاف الأذان</button> <button class="g" id="pmx" style="color:#fff;border-color:#fff">إغلاق</button></div></div>
 <nav><div id="nv"></div></nav>
 <script defer src="firebase-config.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -160,9 +165,9 @@ function build(){
 }
 function dn(){return ls("done:"+today)||{}}
 function cnt(){var o=dn();return NAMES.filter(function(p){return o[p[0]]}).length}
-function done(p){var n=new Date(),w=T[p];if(n<w.s||n>=w.e)return;var o=dn();o[p]=1;ls("done:"+today,o);ui();if(window.syncMe)syncMe();if(cnt()==5)gift()}
+function done(p){var n=new Date(),w=T[p];if(n<w.s)return;var o=dn();o[p]=1;ls("done:"+today,o);ui();if(window.syncMe)syncMe();if(cnt()==5)gift()}
 function ui(){var n=new Date(),o=dn();NAMES.forEach(function(p){var b=$("b_"+p[0]),w=T[p[0]];if(!b)return;
- if(o[p[0]]){b.textContent="✓ "+L[p[0]];b.className="ok";b.disabled=true}else{b.textContent="أتممت "+L[p[0]];b.className="";b.disabled=!(n>=w.s&&n<w.e)}});
+ if(o[p[0]]){b.textContent="✓ "+L[p[0]];b.className="ok";b.disabled=true}else{b.textContent="أتممت "+L[p[0]];b.className="";b.disabled=!(n>=w.s)}});
  var c=cnt();$("pg").textContent=c==5?"🎉 أتممت الصلوات الخمس — اضغط لفتح هديتك":"أتممت "+c+" من 5، أتمم الباقي لتصلك هدية اليوم";$("pgc").style.cursor=c==5?"pointer":"default"}
 $("pgc").onclick=function(){if(cnt()==5)gift()};
 function gift(){J("nahj.json").then(function(n){var did=ls("did");if(!did){did=Math.random().toString(36).slice(2);ls("did",did)}
@@ -174,7 +179,12 @@ var fired=ls("fired")||{},AU=null,EV=[["fajr","صلاة الفجر"],["dhuhr","�
 function beep(){try{var c=new(window.AudioContext||window.webkitAudioContext)(),t=0;[392,440,494,440,392].forEach(function(f){var o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.2,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.7);o.start(c.currentTime+t);o.stop(c.currentTime+t+.7);t+=.7})}catch(e){}}
 function notify(t,b,k){try{if(window.Notification&&Notification.permission==="granted"){var o={body:b,icon:"icon-192.png",badge:"icon-192.png",vibrate:[400,200,400,200,800],tag:k,requireInteraction:true,renotify:true,lang:"ar",dir:"rtl"};
  if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(function(r){r.showNotification(t,o)});else new Notification(t,o)}}catch(e){}}
-function adhan(k,nm){notify("🕌 حان وقت "+nm,"حيّ على الصلاة، حيّ على الفلاح",k);if(AU)AU.pause();AU=new Audio("adhan.mp3");AU.onended=function(){$("stp").style.display="none"};AU.play().then(function(){$("stp").style.display="inline-block"}).catch(beep)}
+var WL=null;
+function pmShow(nm){if(!ls("pmode"))return;$("pmt").textContent="حان وقت "+nm;$("pms").textContent="حيّ على الصلاة، ضع الجوال جانباً وتوجّه للصلاة";$("pm").classList.add("on");try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(l){WL=l}).catch(function(){})}catch(e){}}
+function pmHide(){$("pm").classList.remove("on");if(WL){try{WL.release()}catch(e){}WL=null}}
+function adhan(k,nm){notify("🕌 حان وقت "+nm,"حيّ على الصلاة، حيّ على الفلاح",k);if(AU)AU.pause();AU=new Audio("adhan.mp3");AU.volume=1;AU.onended=function(){$("stp").style.display="none";$("pmstop").style.display="none"};AU.play().then(function(){$("stp").style.display="inline-block";$("pmstop").style.display="inline-block"}).catch(beep);pmShow(nm)}
+$("pmx").onclick=pmHide;$("pmstop").onclick=function(){if(AU)AU.pause();$("stp").style.display="none";$("pmstop").style.display="none"};
+$("pmode").checked=!!ls("pmode");$("pmode").onchange=function(){ls("pmode",$("pmode").checked)};
 $("stp").onclick=function(){if(AU)AU.pause();$("stp").style.display="none"};$("tst").onclick=function(){adhan("test","التجربة")};
 $("en").onclick=function(){if(window.Notification)Notification.requestPermission().then(function(r){$("st").textContent=r==="granted"?"تم تفعيل التنبيه. اترك التطبيق مفتوحاً وقت الصلاة.":"لم يُسمح بالإشعارات؛ سيعمل الأذان داخل الصفحة فقط."});beep()};
 function tick(){
@@ -209,27 +219,28 @@ setInterval(tick,1000);
 </script>
 <script>
 (function(){
-var fdb=null,uid=null,unsub=null;
-function msg(t){$("fm").textContent=t}
+var fdb=null,au=null,user=null,unsub=null;
+function msg(t){$("fm").textContent=t}function am(t){$("am").textContent=t}
 function ok(){return window.FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.apiKey!=="PASTE_HERE"&&window.firebase}
-function col(code){return fdb.collection("groups").doc(code).collection("members")}
+function col(c){return fdb.collection("groups").doc(c).collection("members")}
 function render(docs){var b=$("fl");b.textContent="";if(!docs.length){b.textContent="لا أعضاء بعد.";return}
- docs.forEach(function(d){var x=d.data(),r=document.createElement("div");r.className="row";
-  var n=document.createElement("b");n.textContent=String(x.name||"").slice(0,30);r.appendChild(n);
-  var st=document.createElement("span");st.className="tm";
-  st.textContent=NAMES.map(function(p){return p[1]+(x.date===today&&x.done&&x.done[p[0]]?" ✓":" ·")}).join("  ");r.appendChild(st);b.appendChild(r)})}
-function connect(){var f=ls("friend");if(!f)return;$("fn").value=f.name;$("fc").value=f.code;
- if(!ok()){msg("الربط غير مفعّل بعد: ضع إعدادات Firebase في ملف firebase-config.js");return}
- try{if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);fdb=firebase.firestore();
-  firebase.auth().signInAnonymously().then(function(c){uid=c.user.uid;if(unsub)unsub();
-   unsub=col(f.code).onSnapshot(function(s){render(s.docs)},function(){msg("تعذر القراءة: تحقق من الإنترنت والقواعد")});
-   msg("متصل بالمجموعة");syncMe()}).catch(function(e){msg("تعذر الاتصال: "+e.code)})}catch(e){msg("تعذر الاتصال")}}
-window.syncMe=function(){var f=ls("friend");if(!fdb||!uid||!f||!today)return;
- col(f.code).doc(uid).set({name:f.name,date:today,done:dn(),t:Date.now()}).catch(function(){})};
-$("fj").onclick=function(){var n=$("fn").value.trim(),c=$("fc").value.trim();
- if(!n||c.length<6){msg("اكتب اسمك ورمزاً من ٦ أحرف على الأقل");return}
- ls("friend",{name:n,code:c});connect()};
-window.addEventListener("load",connect);
+ docs.forEach(function(d){var x=d.data(),r=document.createElement("div");r.className="row";var n=document.createElement("b");n.textContent=String(x.name||"").slice(0,30);r.appendChild(n);
+  var st=document.createElement("span");st.className="tm";st.textContent=NAMES.map(function(p){return p[1]+(x.date===today&&x.done&&x.done[p[0]]?" ✓":" ·")}).join("  ");r.appendChild(st);b.appendChild(r)})}
+function init(){if(!ok()){am("الحساب غير مفعّل بعد: ضع إعدادات Firebase في firebase-config.js");return false}
+ if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);fdb=firebase.firestore();au=firebase.auth();return true}
+function join(f){if(!user||!fdb)return;if(unsub)unsub();unsub=col(f.code).onSnapshot(function(s){render(s.docs)},function(){msg("تعذر القراءة: تحقق من الإنترنت والقواعد")});msg("متصل بالمجموعة");syncMe()}
+function show(u){user=u;$("aout").style.display=u?"none":"block";$("ain").style.display=u?"block":"none";
+ if(u){$("aw").textContent="مرحباً "+(u.displayName||u.email);var f=ls("friend");if(f){$("fn").value=f.name;$("fc").value=f.code;join(f)}else $("fn").value=u.displayName||""}
+ else{if(unsub){unsub();unsub=null}$("fl").textContent="سجّل الدخول لرؤية الأصدقاء."}}
+window.syncMe=function(){var f=ls("friend");if(!fdb||!user||!f||!today)return;col(f.code).doc(user.uid).set({name:f.name,date:today,done:dn(),t:Date.now()}).catch(function(){})};
+function err(e){var m={"auth/invalid-credential":"البريد أو كلمة المرور غير صحيحة","auth/email-already-in-use":"هذا البريد مسجّل مسبقاً","auth/weak-password":"كلمة المرور ضعيفة","auth/invalid-email":"البريد غير صالح","auth/too-many-requests":"محاولات كثيرة، انتظر قليلاً","auth/network-request-failed":"لا يوجد اتصال بالإنترنت"};am(m[e.code]||"تعذّر: "+e.code)}
+$("ali").onclick=function(){if(!init())return;au.signInWithEmailAndPassword($("ae").value.trim(),$("ap").value).catch(err)};
+$("asu").onclick=function(){if(!init())return;var n=$("an").value.trim(),p=$("ap").value;if(!n||p.length<8){am("اكتب اسمك وكلمة مرور من ٨ أحرف على الأقل");return}
+ au.createUserWithEmailAndPassword($("ae").value.trim(),p).then(function(c){return c.user.updateProfile({displayName:n.slice(0,30)})}).then(function(){show(au.currentUser)}).catch(err)};
+$("afp").onclick=function(){if(!init())return;var e=$("ae").value.trim();if(!e){am("اكتب بريدك أولاً");return}au.sendPasswordResetEmail(e).then(function(){am("أرسلنا رابط إعادة التعيين إلى بريدك")}).catch(err)};
+$("alo").onclick=function(){if(au)au.signOut()};
+$("fj").onclick=function(){var n=$("fn").value.trim(),c=$("fc").value.trim();if(!user){msg("سجّل الدخول أولاً");return}if(!n||c.length<6){msg("اكتب اسمك ورمزاً من ٦ أحرف على الأقل");return}var f={name:n,code:c};ls("friend",f);join(f)};
+window.addEventListener("load",function(){if(!init())return;au.onAuthStateChanged(show)});
 })();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 </script>
