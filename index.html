@@ -51,7 +51,7 @@ details{border-bottom:1px solid var(--ln);padding:10px 0}summary{font-weight:700
 <div class="card next"><div>الصلاة القادمة: <b id="nx">—</b></div><div class="cd" id="cd">--:--:--</div></div>
 <div class="card" id="list"></div>
 <div class="card c" id="pgc"><div class="h">🎁 هدية اليوم</div><div class="sm" id="pg"></div></div>
-<div class="card c"><button id="en">تفعيل التنبيه والأذان</button> <button class="g" id="tst">تجربة الأذان</button> <button class="g" id="stp" style="display:none">إيقاف الأذان</button><div style="margin-top:10px"><label><input type="checkbox" id="pmode"> وضع الصلاة: شاشة كاملة وقت الأذان</label></div><div class="sm" id="st" style="margin-top:6px">اسمح بالإشعارات واترك التطبيق مفتوحاً وقت الصلاة.</div></div>
+<div class="card c"><button id="en">تفعيل التنبيه والأذان</button> <button class="g" id="tst">تجربة الأذان</button> <button class="g" id="stp" style="display:none">إيقاف الأذان</button> <button class="g" id="nsetup" style="display:none">إعداد الأذان في الخلفية</button><div style="margin-top:10px"><label><input type="checkbox" id="pmode"> وضع الصلاة: شاشة كاملة وقت الأذان</label></div><div class="sm" id="st" style="margin-top:6px">اسمح بالإشعارات واترك التطبيق مفتوحاً وقت الصلاة.</div></div>
 </section>
 <section class="tab" id="qibla"><div class="card c"><div class="h">اتجاه القبلة</div>
 <svg id="cp" viewBox="0 0 300 300" width="300" height="300"><defs><radialGradient id="g1"><stop offset="0" stop-color="#14503a"/><stop offset="1" stop-color="#041c14"/></radialGradient></defs>
@@ -175,6 +175,8 @@ function gift(){J("nahj.json").then(function(n){var did=ls("did");if(!did){did=M
  var d=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),x=n.hikam[n.gift[(h+d)%n.gift.length]];
  $("gq").textContent="«"+x.t.replace(/^[^)]{0,24}\)\s*:?\s*/,"")+"»";$("gt").textContent="شرح الألفاظ:\n"+x.f.join("\n");$("gift").style.display="flex"}).catch(function(){})}
 /* الأذان والتنبيه */
+var NA=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Adhan||null;
+function nsched(){if(!NA)return;var a=[],b=[],i;for(i=0;i<30;i++){var c=calc(new Date(Date.now()+i*864e5),KD.lat,KD.lng);[["fajr","صلاة الفجر"],["dhuhr","صلاتي الظهرين"],["maghrib","صلاتي العشاءين"]].forEach(function(p){var t=c[p[0]].getTime();if(t>Date.now()){a.push(t);b.push(p[1])}})}try{NA.schedule({times:a,names:b})}catch(e){}}
 var fired=ls("fired")||{},AU=null,EV=[["fajr","صلاة الفجر"],["dhuhr","صلاتي الظهرين"],["maghrib","صلاتي العشاءين"]];
 function beep(){try{var c=new(window.AudioContext||window.webkitAudioContext)(),t=0;[392,440,494,440,392].forEach(function(f){var o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.2,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.7);o.start(c.currentTime+t);o.stop(c.currentTime+t+.7);t+=.7})}catch(e){}}
 function notify(t,b,k){try{if(window.Notification&&Notification.permission==="granted"){var o={body:b,icon:"icon-192.png",badge:"icon-192.png",vibrate:[400,200,400,200,800],tag:k,requireInteraction:true,renotify:true,lang:"ar",dir:"rtl"};
@@ -183,16 +185,16 @@ var WL=null;
 function pmShow(nm){if(!ls("pmode"))return;$("pmt").textContent="حان وقت "+nm;$("pms").textContent="حيّ على الصلاة، ضع الجوال جانباً وتوجّه للصلاة";$("pm").classList.add("on");try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(l){WL=l}).catch(function(){})}catch(e){}}
 function pmHide(){$("pm").classList.remove("on");if(WL){try{WL.release()}catch(e){}WL=null}}
 function adhan(k,nm){notify("🕌 حان وقت "+nm,"حيّ على الصلاة، حيّ على الفلاح",k);if(AU)AU.pause();AU=new Audio("adhan.mp3");AU.volume=1;AU.onended=function(){$("stp").style.display="none";$("pmstop").style.display="none"};AU.play().then(function(){$("stp").style.display="inline-block";$("pmstop").style.display="inline-block"}).catch(beep);pmShow(nm)}
-$("pmx").onclick=pmHide;$("pmstop").onclick=function(){if(AU)AU.pause();$("stp").style.display="none";$("pmstop").style.display="none"};
+$("pmx").onclick=pmHide;$("pmstop").onclick=function(){if(NA)NA.stop();if(AU)AU.pause();$("stp").style.display="none";$("pmstop").style.display="none"};
 $("pmode").checked=!!ls("pmode");$("pmode").onchange=function(){ls("pmode",$("pmode").checked)};
-$("stp").onclick=function(){if(AU)AU.pause();$("stp").style.display="none"};$("tst").onclick=function(){adhan("test","التجربة")};
+$("stp").onclick=function(){if(NA)NA.stop();if(AU)AU.pause();$("stp").style.display="none"};$("tst").onclick=function(){if(NA)NA.test();else adhan("test","التجربة")};
 $("en").onclick=function(){if(window.Notification)Notification.requestPermission().then(function(r){$("st").textContent=r==="granted"?"تم تفعيل التنبيه. اترك التطبيق مفتوحاً وقت الصلاة.":"لم يُسمح بالإشعارات؛ سيعمل الأذان داخل الصفحة فقط."});beep()};
 function tick(){
- if(!T)return;var n=new Date();if(n.toDateString()!==today)build();
+ if(!T)return;var n=new Date();if(n.toDateString()!==today){build();nsched()}
  var nx=null;EV.forEach(function(p){if(!nx&&T[p[0]].s>n)nx={n:p[1],t:T[p[0]].s}});if(!nx)nx={n:"صلاة الفجر",t:T.nf};
  var s=Math.max(0,Math.floor((nx.t-n)/1e3)),z=function(v){return(v<10?"0":"")+v};
  $("nx").textContent=nx.n;$("cd").textContent=z(Math.floor(s/3600))+":"+z(Math.floor(s/60)%60)+":"+z(s%60);
- EV.forEach(function(p){var w=T[p[0]],k=today+p[0];if(n>=w.s&&n-w.s<6e4&&!fired[k]){fired[k]=1;ls("fired",fired);adhan(k,p[1])}});ui();
+ EV.forEach(function(p){var w=T[p[0]],k=today+p[0];if(n>=w.s&&n-w.s<6e4&&!fired[k]){fired[k]=1;ls("fired",fired);NA?pmShow(p[1]):adhan(k,p[1])}});ui();
 }
 /* البوصلة */
 var qb=0,hd=null,vb=0;
@@ -214,6 +216,7 @@ $("m1").onclick=function(){TM=1;$("m1").className="";$("m2").className="g";tv()}
 $("dl").textContent="";DUAS.forEach(function(d){var e=el("details"),m=el("summary",null,d[0]);e.appendChild(m);e.appendChild(el("p",null,d[1]));$("dl").appendChild(e)});
 /* بدء التشغيل */
 $("loc").textContent="مواقيت الكاظمية المقدسة";build();tick();go("home");
+if(NA){$("nsetup").style.display="inline-block";$("nsetup").onclick=function(){NA.setup()};$("stp").style.display="inline-block";nsched()}
 if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(r){setQ(r.coords.latitude,r.coords.longitude)},function(){});
 setInterval(tick,1000);
 </script>
