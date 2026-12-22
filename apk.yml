@@ -1,0 +1,332 @@
+name: Build Android APK
+on:
+  push:
+    paths:
+      - '.github/workflows/apk.yml'
+      - 'index.html'
+      - 'firebase-config.js'
+      - 'icon-512.png'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Build APK
+        run: |
+          set -e
+          mkdir -p www
+          cp index.html manifest.webmanifest firebase-config.js quran.json nahj.json adhan.mp3 icon-192.png icon-512.png www/
+          npm init -y >/dev/null
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          cat > capacitor.config.json <<'EOF'
+          {"appId":"com.alahd.app","appName":"العهد","webDir":"www"}
+          EOF
+          npx cap add android
+          D=android/app/src/main/java/com/alahd/app
+          mkdir -p android/app/src/main/res/raw
+          cp adhan.mp3 android/app/src/main/res/raw/adhan.mp3
+          cat > $D/MainActivity.java <<'EOF'
+          package com.alahd.app;
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+          public class MainActivity extends BridgeActivity {
+            @Override public void onCreate(Bundle b) { registerPlugin(AdhanPlugin.class); super.onCreate(b); }
+          }
+          EOF
+          cat > $D/AdhanScheduler.java <<'EOF'
+          package com.alahd.app;
+          import android.app.AlarmManager;
+          import android.app.PendingIntent;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import org.json.JSONArray;
+          public class AdhanScheduler {
+            public static void scheduleNext(Context c) {
+              try {
+                SharedPreferences p = c.getSharedPreferences("adhan", 0);
+                JSONArray t = new JSONArray(p.getString("times", "[]"));
+                JSONArray n = new JSONArray(p.getString("names", "[]"));
+                long now = System.currentTimeMillis();
+                for (int i = 0; i < t.length(); i++) {
+                  long x = t.getLong(i);
+                  if (x > now + 1000) {
+                    Intent it = new Intent(c, AdhanReceiver.class);
+                    it.putExtra("name", n.getString(i));
+                    PendingIntent pi = PendingIntent.getBroadcast(c, 7, it, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                    PendingIntent show = PendingIntent.getActivity(c, 8, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+                    AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+                    am.setAlarmClock(new AlarmManager.AlarmClockInfo(x, show), pi);
+                    return;
+                  }
+                }
+              } catch (Exception e) { }
+            }
+          }
+          EOF
+          cat > $D/AdhanReceiver.java <<'EOF'
+          package com.alahd.app;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          public class AdhanReceiver extends BroadcastReceiver {
+            @Override public void onReceive(Context c, Intent i) {
+              AdhanService.start(c, i.getStringExtra("name"));
+              AdhanScheduler.scheduleNext(c);
+            }
+          }
+          EOF
+          cat > $D/BootReceiver.java <<'EOF'
+          package com.alahd.app;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          public class BootReceiver extends BroadcastReceiver {
+            @Override public void onReceive(Context c, Intent i) { AdhanScheduler.scheduleNext(c); }
+          }
+          EOF
+          cat > $D/AdhanService.java <<'EOF'
+          package com.alahd.app;
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.app.Service;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.media.AudioAttributes;
+          import android.media.AudioManager;
+          import android.media.MediaPlayer;
+          import android.os.Build;
+          import android.os.IBinder;
+          import android.os.PowerManager;
+          import androidx.core.app.NotificationCompat;
+          import androidx.core.content.ContextCompat;
+          public class AdhanService extends Service {
+            static final String CH = "adhan_ch";
+            MediaPlayer mp;
+            PowerManager.WakeLock wl;
+            public static void start(Context c, String name) {
+              Intent i = new Intent(c, AdhanService.class);
+              i.putExtra("name", name);
+              ContextCompat.startForegroundService(c, i);
+            }
+            public static void stop(Context c) {
+              Intent i = new Intent(c, AdhanService.class);
+              i.setAction("STOP");
+              c.startService(i);
+            }
+            @Override public IBinder onBind(Intent i) { return null; }
+            @Override public int onStartCommand(Intent in, int f, int id) {
+              if (in != null && "STOP".equals(in.getAction())) {
+                release();
+                stopForeground(true);
+                stopSelf();
+                return START_NOT_STICKY;
+              }
+              String name = (in != null && in.getStringExtra("name") != null) ? in.getStringExtra("name") : "الصلاة";
+              NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+              if (Build.VERSION.SDK_INT >= 26) {
+                NotificationChannel ch = new NotificationChannel(CH, "الأذان", NotificationManager.IMPORTANCE_HIGH);
+                ch.setSound(null, null);
+                nm.createNotificationChannel(ch);
+              }
+              Intent s = new Intent(this, AdhanService.class);
+              s.setAction("STOP");
+              PendingIntent sp = PendingIntent.getService(this, 1, s, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+              PendingIntent op = PendingIntent.getActivity(this, 2, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+              Notification n = new NotificationCompat.Builder(this, CH)
+                .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                .setContentTitle("حان وقت " + name)
+                .setContentText("حيّ على الصلاة، حيّ على الفلاح")
+                .setContentIntent(op)
+                .addAction(0, "إيقاف الأذان", sp)
+                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setOngoing(true)
+                .build();
+              if (Build.VERSION.SDK_INT >= 29) {
+                startForeground(11, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+              } else {
+                startForeground(11, n);
+              }
+              android.content.SharedPreferences bp = getSharedPreferences("adhan", 0);
+              if (bp.getBoolean("blockOn", false)) {
+                bp.edit().putLong("blockUntil", System.currentTimeMillis() + bp.getInt("blockMin", 15) * 60000L).apply();
+              }
+              release();
+              PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+              wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "alahd:adhan");
+              wl.acquire(10 * 60 * 1000L);
+              AudioAttributes aa = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build();
+              int sess = ((AudioManager) getSystemService(Context.AUDIO_SERVICE)).generateAudioSessionId();
+              mp = MediaPlayer.create(this, R.raw.adhan, aa, sess);
+              if (mp != null) {
+                mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+                  public void onCompletion(MediaPlayer m) { stopForeground(true); release(); stopSelf(); }
+                });
+                mp.start();
+              } else {
+                stopSelf();
+              }
+              return START_NOT_STICKY;
+            }
+            void release() {
+              try { if (mp != null) { mp.release(); mp = null; } } catch (Exception e) { }
+              try { if (wl != null && wl.isHeld()) wl.release(); } catch (Exception e) { }
+            }
+            @Override public void onDestroy() { release(); super.onDestroy(); }
+          }
+          EOF
+          cat > $D/AdhanPlugin.java <<'EOF'
+          package com.alahd.app;
+          import android.Manifest;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.PowerManager;
+          import android.provider.Settings;
+          import androidx.core.app.ActivityCompat;
+          import com.getcapacitor.JSArray;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          @CapacitorPlugin(name = "Adhan")
+          public class AdhanPlugin extends Plugin {
+            @PluginMethod public void schedule(PluginCall c) {
+              JSArray t = c.getArray("times");
+              JSArray n = c.getArray("names");
+              if (t == null || n == null) { c.reject("bad"); return; }
+              getContext().getSharedPreferences("adhan", 0).edit().putString("times", t.toString()).putString("names", n.toString()).apply();
+              AdhanScheduler.scheduleNext(getContext());
+              c.resolve();
+            }
+            @PluginMethod public void test(PluginCall c) { AdhanService.start(getContext(), "التجربة"); c.resolve(); }
+            @PluginMethod public void stop(PluginCall c) { AdhanService.stop(getContext()); c.resolve(); }
+            @PluginMethod public void setup(PluginCall c) {
+              try {
+                if (Build.VERSION.SDK_INT >= 33) {
+                  ActivityCompat.requestPermissions(getActivity(), new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+                }
+                PowerManager pm = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
+                if (!pm.isIgnoringBatteryOptimizations(getContext().getPackageName())) {
+                  Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getContext().getPackageName()));
+                  getActivity().startActivity(i);
+                }
+              } catch (Exception e) { }
+              c.resolve();
+            }
+            @PluginMethod public void setBlock(PluginCall c) {
+              boolean on = Boolean.TRUE.equals(c.getBoolean("enabled", false));
+              int mn = c.getInt("minutes", 15);
+              getContext().getSharedPreferences("adhan", 0).edit().putBoolean("blockOn", on).putInt("blockMin", mn).apply();
+              c.resolve();
+            }
+            @PluginMethod public void unblock(PluginCall c) {
+              getContext().getSharedPreferences("adhan", 0).edit().putLong("blockUntil", 0).apply();
+              c.resolve();
+            }
+            @PluginMethod public void openAccessibility(PluginCall c) {
+              Intent i = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+              i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+              getContext().startActivity(i);
+              c.resolve();
+            }
+            @PluginMethod public void blockStatus(PluginCall c) {
+              String en = Settings.Secure.getString(getContext().getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+              JSObject o = new JSObject();
+              o.put("ready", en != null && en.contains(getContext().getPackageName()));
+              c.resolve(o);
+            }
+          }
+          EOF
+          python3 - <<'PY'
+          p='android/app/src/main/AndroidManifest.xml'
+          s=open(p,encoding='utf8').read()
+          perms=''.join('<uses-permission android:name="android.permission.%s"/>\n'%x for x in ['POST_NOTIFICATIONS','USE_EXACT_ALARM','FOREGROUND_SERVICE','FOREGROUND_SERVICE_MEDIA_PLAYBACK','RECEIVE_BOOT_COMPLETED','WAKE_LOCK','REQUEST_IGNORE_BATTERY_OPTIMIZATIONS','VIBRATE'])
+          perms+='<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>\n'
+          comp='<service android:name=".AdhanService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>\n<receiver android:name=".AdhanReceiver" android:exported="false"/>\n<receiver android:name=".BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver>\n'
+          assert '<application' in s and '</application>' in s
+          s=s.replace('<application',perms+'<application',1).replace('</application>',comp+'</application>',1)
+          open(p,'w',encoding='utf8').write(s)
+          PY
+          cat > $D/BlockService.java <<'EOF'
+          package com.alahd.app;
+          import android.accessibilityservice.AccessibilityService;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.view.accessibility.AccessibilityEvent;
+          public class BlockService extends AccessibilityService {
+            @Override public void onAccessibilityEvent(AccessibilityEvent e) {
+              if (e.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || e.getPackageName() == null) return;
+              SharedPreferences p = getSharedPreferences("adhan", 0);
+              if (System.currentTimeMillis() > p.getLong("blockUntil", 0)) return;
+              String pk = e.getPackageName().toString();
+              if (pk.equals(getPackageName()) || pk.equals("com.android.systemui") || pk.equals("com.android.phone")
+                || pk.contains("dialer") || pk.contains("incallui") || pk.contains("telecom") || pk.contains("inputmethod") || pk.contains("emergency")) return;
+              performGlobalAction(GLOBAL_ACTION_HOME);
+              Intent i = new Intent(this, MainActivity.class);
+              i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+              startActivity(i);
+            }
+            @Override public void onInterrupt() { }
+          }
+          EOF
+          mkdir -p android/app/src/main/res/xml
+          cat > android/app/src/main/res/xml/block_config.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+            android:accessibilityEventTypes="typeWindowStateChanged"
+            android:accessibilityFeedbackType="feedbackGeneric"
+            android:canRetrieveWindowContent="false"
+            android:description="@string/block_desc"
+            android:notificationTimeout="200" />
+          EOF
+          cat > android/app/src/main/res/values/block.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources><string name="block_desc">يحجب التطبيقات الأخرى وقت الأذان إذا فعّلت ذلك من إعدادات العهد</string></resources>
+          EOF
+          python3 - <<'PY'
+          p='android/app/src/main/AndroidManifest.xml'
+          s=open(p,encoding='utf8').read()
+          svc='<service android:name=".BlockService" android:exported="true" android:label="العهد: وضع الصلاة" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"><intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter><meta-data android:name="android.accessibilityservice" android:resource="@xml/block_config"/></service>\n'
+          s=s.replace('</application>',svc+'</application>',1)
+          open(p,'w',encoding='utf8').write(s)
+          PY
+          pip install pillow -q || true
+          python3 - <<'PY'
+          import os,re
+          from PIL import Image
+          R='android/app/src/main/res'
+          src=Image.open('icon-512.png').convert('RGBA');fg=Image.open('icon-fg.png').convert('RGBA')
+          for d,(l,a) in {'mdpi':(48,108),'hdpi':(72,162),'xhdpi':(96,216),'xxhdpi':(144,324),'xxxhdpi':(192,432)}.items():
+              p=R+'/mipmap-'+d
+              if not os.path.isdir(p): continue
+              ic=src.resize((l,l),Image.LANCZOS);ic.save(p+'/ic_launcher.png');ic.save(p+'/ic_launcher_round.png')
+              f=Image.new('RGBA',(a,a),(0,0,0,0));s2=int(a*0.78);f.paste(fg.resize((s2,s2),Image.LANCZOS),((a-s2)//2,(a-s2)//2));f.save(p+'/ic_launcher_foreground.png')
+          b=R+'/values/ic_launcher_background.xml'
+          if os.path.exists(b):
+              t=open(b,encoding='utf8').read();open(b,'w',encoding='utf8').write(re.sub(r'#[0-9A-Fa-f]{6,8}','#0F4A35',t))
+          PY
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alahd-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk

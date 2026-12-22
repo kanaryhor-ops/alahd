@@ -42,16 +42,21 @@ details{border-bottom:1px solid var(--ln);padding:10px 0}summary{font-weight:700
 .tbtn:active{transform:scale(.95)}.tbtn span{font-size:56px;font-weight:700;color:#fff}#dots{letter-spacing:8px;color:var(--gd);margin:6px}
 #cp{max-width:100%;filter:drop-shadow(0 6px 12px rgba(0,0,0,.3))}#cp.ok #ring{stroke:#5fe0a8;stroke-width:7}#gt{white-space:pre-line;text-align:right}
 .pm{display:none;position:fixed;inset:0;background:linear-gradient(160deg,#0f4a35,#041c14);color:#fff;z-index:20;align-items:center;justify-content:center;text-align:center;padding:24px}.pm.on{display:flex}.pm .q{font-size:30px;color:#fff}
+*{-webkit-tap-highlight-color:transparent}button{outline:none}
+header{position:relative}#gear{position:absolute;top:14px;right:12px;width:40px;height:40px;border-radius:50%;padding:0;font-size:24px;line-height:1;background:rgba(255,255,255,.2);color:#fff}
+.pm2{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:15;align-items:flex-start;justify-content:center;padding:70px 14px 14px;overflow:auto}.pm2.on{display:flex}
+#stp{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:12;box-shadow:0 4px 14px rgba(0,0,0,.4);background:var(--gd);color:#fff;border:0}
+.set label{display:block;margin:10px 0}.set select{padding:8px;border-radius:8px;background:var(--bg);color:var(--tx);border:1px solid var(--ln)}
 </style>
 </head>
 <body>
-<header><h1>العهد</h1><div class="s" id="loc">جاري التحميل… (v5)</div></header>
+<header><button id="gear" aria-label="الإعدادات">&#8942;</button><h1>العهد</h1><div class="s" id="loc">جاري التحميل… (v5)</div></header>
 <main>
 <section class="tab on" id="home">
 <div class="card next"><div>الصلاة القادمة: <b id="nx">—</b></div><div class="cd" id="cd">--:--:--</div></div>
 <div class="card" id="list"></div>
 <div class="card c" id="pgc"><div class="h">🎁 هدية اليوم</div><div class="sm" id="pg"></div></div>
-<div class="card c"><button id="en">تفعيل التنبيه والأذان</button> <button class="g" id="tst">تجربة الأذان</button> <button class="g" id="stp" style="display:none">إيقاف الأذان</button> <button class="g" id="nsetup" style="display:none">إعداد الأذان في الخلفية</button><div style="margin-top:10px"><label><input type="checkbox" id="pmode"> وضع الصلاة: شاشة كاملة وقت الأذان</label></div><div class="sm" id="st" style="margin-top:6px">اسمح بالإشعارات واترك التطبيق مفتوحاً وقت الصلاة.</div></div>
+<button class="g" id="stp" style="display:none">إيقاف الأذان</button>
 </section>
 <section class="tab" id="qibla"><div class="card c"><div class="h">اتجاه القبلة</div>
 <svg id="cp" viewBox="0 0 300 300" width="300" height="300"><defs><radialGradient id="g1"><stop offset="0" stop-color="#14503a"/><stop offset="1" stop-color="#041c14"/></radialGradient></defs>
@@ -79,7 +84,16 @@ details{border-bottom:1px solid var(--ln);padding:10px 0}summary{font-weight:700
 <div class="card"><div class="h">الأدعية والأذكار</div><div id="dl"></div></div></section>
 </main>
 <div class="gift" id="gift"><div class="box"><div class="h">🎁 هدية الليلة</div><div class="sm">تقبّل الله صلاتك</div><div class="q" id="gq" style="margin:10px 0"></div><div class="t" id="gt"></div><br><button id="gx">جزاك الله خيراً</button></div></div>
-<div id="pm" class="pm"><div><div class="h" style="font-size:40px">🕌</div><div class="q" id="pmt"></div><div id="pms" style="margin:10px 0 18px"></div><button id="pmstop" style="display:none">إيقاف الأذان</button> <button class="g" id="pmx" style="color:#fff;border-color:#fff">إغلاق</button></div></div>
+<div id="set" class="pm2"><div class="card set" style="width:100%;max-width:520px;margin:0"><div class="h">الإعدادات</div>
+<button id="en">تفعيل التنبيه والأذان</button> <button class="g" id="tst">تجربة الأذان</button> <button class="g" id="nsetup" style="display:none">إعداد الأذان في الخلفية</button>
+<div class="sm" id="st" style="margin-top:6px">اسمح بالإشعارات واترك التطبيق مفتوحاً وقت الصلاة.</div>
+<label><input type="checkbox" id="pmode"> وضع الصلاة: شاشة كاملة وقت الأذان</label>
+<div id="blk" style="display:none"><label><input type="checkbox" id="blkon"> حجب بقية التطبيقات وقت الأذان</label>
+<label>مدة الحجب: <select id="blkmin"><option value="10">10 دقائق</option><option value="15">15 دقيقة</option><option value="20">20 دقيقة</option><option value="30">30 دقيقة</option></select></label>
+<button class="g" id="blkacc">تفعيل صلاحية الحجب</button><div class="sm" id="blks" style="margin-top:6px"></div></div>
+<div style="margin-top:12px">المظهر:</div><div id="thm" class="seg"><button data-t="auto">تلقائي</button><button data-t="light" class="g">فاتح</button><button data-t="dark" class="g">غامق</button></div>
+<button class="g" id="setx">إغلاق</button></div></div>
+<div id="pm" class="pm"><div><div class="h" style="font-size:40px">🕌</div><div class="q" id="pmt"></div><div id="pms" style="margin:10px 0 18px"></div><button id="pmstop" style="display:none">إيقاف الأذان</button> <button class="g" id="pmx" style="color:#fff;border-color:#fff">إغلاق</button> <button class="g" id="pmunb" style="display:none;color:#fff;border-color:#fff">إنهاء الحجب</button></div></div>
 <nav><div id="nv"></div></nav>
 <script defer src="firebase-config.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -182,7 +196,7 @@ function beep(){try{var c=new(window.AudioContext||window.webkitAudioContext)(),
 function notify(t,b,k){try{if(window.Notification&&Notification.permission==="granted"){var o={body:b,icon:"icon-192.png",badge:"icon-192.png",vibrate:[400,200,400,200,800],tag:k,requireInteraction:true,renotify:true,lang:"ar",dir:"rtl"};
  if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(function(r){r.showNotification(t,o)});else new Notification(t,o)}}catch(e){}}
 var WL=null;
-function pmShow(nm){if(!ls("pmode"))return;$("pmt").textContent="حان وقت "+nm;$("pms").textContent="حيّ على الصلاة، ضع الجوال جانباً وتوجّه للصلاة";$("pm").classList.add("on");try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(l){WL=l}).catch(function(){})}catch(e){}}
+function pmShow(nm){if(!ls("pmode")&&!ls("blk"))return;$("pmunb").style.display=(NA&&ls("blk"))?"inline-block":"none";$("pmt").textContent="حان وقت "+nm;$("pms").textContent="حيّ على الصلاة، ضع الجوال جانباً وتوجّه للصلاة";$("pm").classList.add("on");try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(l){WL=l}).catch(function(){})}catch(e){}}
 function pmHide(){$("pm").classList.remove("on");if(WL){try{WL.release()}catch(e){}WL=null}}
 function adhan(k,nm){notify("🕌 حان وقت "+nm,"حيّ على الصلاة، حيّ على الفلاح",k);if(AU)AU.pause();AU=new Audio("adhan.mp3");AU.volume=1;AU.onended=function(){$("stp").style.display="none";$("pmstop").style.display="none"};AU.play().then(function(){$("stp").style.display="inline-block";$("pmstop").style.display="inline-block"}).catch(beep);pmShow(nm)}
 $("pmx").onclick=pmHide;$("pmstop").onclick=function(){if(NA)NA.stop();if(AU)AU.pause();$("stp").style.display="none";$("pmstop").style.display="none"};
@@ -214,6 +228,17 @@ $("tb").onclick=function(){if(navigator.vibrate)navigator.vibrate(12);if(TM==1){
 $("tr").onclick=function(){TP=0;TR=34;TO=0;tv()};
 $("m1").onclick=function(){TM=1;$("m1").className="";$("m2").className="g";tv()};$("m2").onclick=function(){TM=2;$("m2").className="";$("m1").className="g";tv()};tv();
 $("dl").textContent="";DUAS.forEach(function(d){var e=el("details"),m=el("summary",null,d[0]);e.appendChild(m);e.appendChild(el("p",null,d[1]));$("dl").appendChild(e)});
+/* الإعدادات */
+function theme(t){var r=document.documentElement;if(t==="light"||t==="dark")r.setAttribute("data-theme",t);else r.removeAttribute("data-theme");ls("theme",t);document.querySelectorAll("#thm button").forEach(function(b){b.className=b.dataset.t===t?"":"g"})}
+document.querySelectorAll("#thm button").forEach(function(b){b.onclick=function(){theme(b.dataset.t)}});theme(ls("theme")||"auto");
+$("gear").onclick=function(){$("set").classList.add("on")};$("setx").onclick=function(){$("set").classList.remove("on")};
+$("set").onclick=function(e){if(e.target===$("set"))$("set").classList.remove("on")};
+$("pmunb").onclick=function(){if(NA)NA.unblock();pmHide()};
+if(NA){$("blk").style.display="block";$("blkon").checked=!!ls("blk");$("blkmin").value=String(ls("blkmin")||15);
+ var bsave=function(){ls("blk",$("blkon").checked);ls("blkmin",+$("blkmin").value);NA.setBlock({enabled:$("blkon").checked,minutes:+$("blkmin").value})};
+ $("blkon").onchange=bsave;$("blkmin").onchange=bsave;bsave();$("blkacc").onclick=function(){NA.openAccessibility()};
+ var bchk=function(){NA.blockStatus().then(function(r){$("blks").textContent=r.ready?"✓ صلاحية الحجب مفعّلة":"غير مفعّلة: اضغط الزر وفعّل «العهد» من إعدادات تسهيل الوصول"}).catch(function(){})};
+ bchk();document.addEventListener("visibilitychange",bchk);if(!ls("setupdone")){ls("setupdone",1);NA.setup()}}
 /* بدء التشغيل */
 $("loc").textContent="مواقيت الكاظمية المقدسة";build();tick();go("home");
 if(NA){$("nsetup").style.display="inline-block";$("nsetup").onclick=function(){NA.setup()};$("stp").style.display="inline-block";nsched()}
